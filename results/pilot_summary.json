@@ -1,0 +1,142 @@
+{
+  "n_patients_analysed": 20,
+  "flow": {
+    "Studies in collection": 21,
+    "Patients in collection": 20,
+    "Studies with empty mask": 1,
+    "Mask-positive studies": 20,
+    "Patients with >=1 mask-positive study": 20,
+    "Mask-positive studies not placeable on PET grid": 0,
+    "Patients with no placeable study": 0,
+    "Patients with a selected study": 20,
+    "Patients with processing error": 0,
+    "Patients excluded at QC": 0,
+    "Patients analysed": 20
+  },
+  "checks": {
+    "pre6_ge_pre26_all": true,
+    "total_volume_identical_all": true,
+    "uptake_flags": 0
+  },
+  "primary": {
+    "threshold_ml": 1.0,
+    "n_changed": 2,
+    "n": 20,
+    "pct": 10.0,
+    "ci95_pct": [
+      1.23,
+      31.7
+    ],
+    "n_26_fewer": 2,
+    "n_26_more": 0
+  },
+  "sensitivity": {
+    "0": {
+      "n_changed": 8,
+      "pct": 40.0,
+      "ci95_pct": [
+        19.12,
+        63.95
+      ]
+    },
+    "0.5": {
+      "n_changed": 3,
+      "pct": 15.0,
+      "ci95_pct": [
+        3.21,
+        37.89
+      ]
+    },
+    "1": {
+      "n_changed": 2,
+      "pct": 10.0,
+      "ci95_pct": [
+        1.23,
+        31.7
+      ]
+    },
+    "3": {
+      "n_changed": 1,
+      "pct": 5.0,
+      "ci95_pct": [
+        0.13,
+        24.87
+      ]
+    }
+  },
+  "transitions_1ml": {
+    "table": {
+      "0": {
+        "0": 0,
+        "1": 0,
+        ">=2": 0
+      },
+      "1": {
+        "0": 0,
+        "1": 8,
+        ">=2": 0
+      },
+      ">=2": {
+        "0": 0,
+        "1": 0,
+        ">=2": 12
+      }
+    },
+    "n_changed_category": 0
+  },
+  "retained_volume_ml_1ml": {
+    "6": {
+      "median": 157.27936534838645,
+      "q1": 57.43707561874412,
+      "q3": 332.56710605998984
+    },
+    "26": {
+      "median": 157.32290891575866,
+      "q1": 57.45573714761791,
+      "q3": 333.0243135173979
+    }
+  },
+  "total_volume_ml": {
+    "median": 159.17662078388943,
+    "q1": 58.10889065820091,
+    "q3": 335.26680723706625
+  },
+  "regions_prefilter": {
+    "6": {
+      "median": 5.5,
+      "q1": 2.0,
+      "q3": 15.0
+    },
+    "26": {
+      "median": 4.5,
+      "q1": 2.0,
+      "q3": 12.25
+    }
+  },
+  "label_vs_mask": {
+    "mask-empty": {
+      "label NEGATIVE": 1,
+      "label cancer": 0
+    },
+    "mask-positive": {
+      "label NEGATIVE": 0,
+      "label cancer": 20
+    }
+  },
+  "software": {
+    "requirements": [
+      "numpy==2.5.5",
+      "scipy==1.18.1",
+      "pandas==3.1.2",
+      "pydicom==3.0.2",
+      "highdicom==0.29.0",
+      "idc-index==0.13.5",
+      "simpleitk==2.5.8",
+      "nibabel==5.5.0",
+      "matplotlib==3.11.2",
+      "statsmodels==0.15.0",
+      "pytest==9.2.0",
+      "tqdm==4.70.1"
+    ]
+  }
+}

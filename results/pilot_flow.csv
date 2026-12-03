@@ -1,0 +1,12 @@
+step,n
+Studies in collection,21
+Patients in collection,20
+Studies with empty mask,1
+Mask-positive studies,20
+Patients with >=1 mask-positive study,20
+Mask-positive studies not placeable on PET grid,0
+Patients with no placeable study,0
+Patients with a selected study,20
+Patients with processing error,0
+Patients excluded at QC,0
+Patients analysed,20

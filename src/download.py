@@ -104,6 +104,8 @@ def main():
     g.add_argument("--patients", nargs="+", help="PatientIDs (all their studies)")
     g.add_argument("--pilot", action="store_true", help="patients in results/pilot_patients.csv")
     g.add_argument("--positive", action="store_true", help="all studies with a non-NEGATIVE diagnosis")
+    g.add_argument("--all", action="store_true", help="every study in the collection")
+    g.add_argument("--studies-file", help="CSV with a StudyInstanceUID column")
     ap.add_argument("--modalities", nargs="+", default=["SEG", "PT"], choices=["SEG", "PT"])
     ap.add_argument("--dry-run", action="store_true", help="only print the size estimate")
     a = ap.parse_args()
@@ -113,6 +115,10 @@ def main():
         sel = select(table, patients=pd.read_csv(config.PILOT_PATIENTS).PatientID)
     elif a.positive:
         sel = table[table.diagnosis != "NEGATIVE"]
+    elif a.all:
+        sel = table
+    elif a.studies_file:
+        sel = select(table, studies=pd.read_csv(a.studies_file).StudyInstanceUID)
     else:
         sel = select(table, patients=a.patients)
     download(sel, modalities=a.modalities, dry_run=a.dry_run)

@@ -20,24 +20,24 @@ def sample_pilot(table: pd.DataFrame, n: int = config.N_PILOT_PATIENTS,
     return pd.DataFrame({"PatientID": chosen})
 
 
-def select_study(studies: pd.DataFrame, labeled_voxels: pd.Series) -> tuple[str | None, str]:
-    """Pick one study for a patient.
+def candidate_order(studies: pd.DataFrame, labeled_voxels: pd.Series) -> list[str]:
+    """A patient's mask-positive studies in protocol order.
 
     studies: that patient's rows of the study table.
-    labeled_voxels: StudyInstanceUID -> number of labeled voxels in its SEG.
-    Rule: earliest StudyDate among studies with >=1 labeled voxel; ties broken by
-    lowest StudyInstanceUID (string order). Returns (uid or None, reason).
+    labeled_voxels: StudyInstanceUID -> labeled voxels in its SEG.
+    Order: earliest StudyDate first, undated studies after all dated ones,
+    ties by lowest StudyInstanceUID (string order). The first one that can be
+    placed on its PET grid is selected (placeability is checked by the caller).
     """
     s = studies.assign(labeled=studies.StudyInstanceUID.map(labeled_voxels))
     if s.labeled.isna().any():
-        return None, "labeled voxel count unavailable for a study"
-    s = s[s.labeled > 0]
-    if s.empty:
-        return None, "no study with a labeled voxel"
-    if s.StudyDate.isna().any():
-        return None, "missing StudyDate (OPEN QUESTION in protocol)"
-    s = s.sort_values(["StudyDate", "StudyInstanceUID"], key=lambda c: c.astype(str))
-    return s.StudyInstanceUID.iloc[0], f"selected from {len(s)} positive-mask studies"
+        raise ValueError("labeled voxel count missing for a study of this patient")
+    s = s[s.labeled > 0].copy()
+    s["_undated"] = s.StudyDate.isna()
+    s["_date"] = s.StudyDate.fillna("").astype(str)
+    s["_uid"] = s.StudyInstanceUID.astype(str)
+    s = s.sort_values(["_undated", "_date", "_uid"])
+    return s.StudyInstanceUID.tolist()
 
 
 if __name__ == "__main__":

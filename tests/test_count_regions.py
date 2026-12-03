@@ -68,3 +68,28 @@ def test_merge_can_increase_retained_count():
     m[10:20, 10:20, 6:12] = True  # corner contact at (9,9,5)-(10,10,6)
     assert count_regions(m, sp, 6, 1.0)["n_retained"] == 0
     assert count_regions(m, sp, 26, 1.0)["n_retained"] == 1
+
+
+def test_candidate_order_rules():
+    import pandas as pd
+
+    from src.cohort import candidate_order
+
+    s = pd.DataFrame({
+        "StudyInstanceUID": ["1.9", "1.10", "1.2", "1.3", "1.4"],
+        "StudyDate": ["2002-01-01", "2002-01-01", "2001-05-05", None, "2000-01-01"],
+    })
+    vox = pd.Series({"1.9": 5, "1.10": 7, "1.2": 3, "1.3": 9, "1.4": 0})
+    # 1.4 is earliest but empty; same-date tie broken by string order ("1.10" < "1.9"); undated last
+    assert candidate_order(s, vox) == ["1.2", "1.10", "1.9", "1.3"]
+
+
+def test_find_joins_corner_and_edge():
+    from src.joins import find_joins
+
+    m = _cubes((2, 2, 2))  # corner contact
+    j = find_joins(m, ISO)
+    assert len(j) == 1 and j.kind.iloc[0] == "corner"
+    j = find_joins(_cubes((2, 2, 0)), ISO)  # edge contact along 2 voxels: 2 edge + 2 corner pairs
+    assert (j.kind == "edge").sum() == 2 and len(j) == 4
+    assert find_joins(_cubes((2, 0, 0)), ISO).empty  # face contact: already one 6-component

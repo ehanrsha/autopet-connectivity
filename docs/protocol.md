@@ -1,8 +1,8 @@
 # Study protocol
 
-**Status: DRAFT — not yet frozen.** The writing author reviews this, resolves every
-OPEN QUESTION, and records the freeze date in the Changes log before any study-wide results
-are looked at. Optional: timestamp the frozen version on OSF.
+**Status: FROZEN 2026-12-03** (git commit tagged `protocol-frozen`, made before the full-cohort
+analysis was run). Any later change goes in the Changes log with its reason and whether it
+was made after results were seen. Optional: timestamp this version on OSF.
 
 ## Question
 
@@ -20,19 +20,30 @@ On the same fixed expert lesion mask, how often does the choice of voxel connect
 
 ## Cohort
 
-- One positive study per patient: the earliest StudyDate among that patient's studies whose
-  mask has at least 1 labeled voxel.
-- Ties (same StudyDate) are broken by the lowest StudyInstanceUID in string order.
-- Studies with a missing StudyDate: **OPEN QUESTION.** (None found in the IDC metadata at
-  setup; the rule is still needed in case of a data revision.)
-- Selection happens before any volume filtering.
-- Every exclusion is logged with its reason in `results/exclusions.csv`.
-- **OPEN QUESTION:** "Positive" is defined by the mask (at least 1 labeled voxel), not by the
-  TCIA diagnosis label. Should studies labeled NEGATIVE be checked for labeled voxels too,
-  and how are disagreements between label and mask reported?
-- **OPEN QUESTION:** In 4 studies the SEG references the CT series instead of the PET series
-  (`flags = SEG_not_on_PET` in `results/study_table.csv`). Exclude them, or place them on the
-  PET grid by physical position? The rule must be chosen before results are seen.
+Selection runs in this order, and every study or patient dropped at any step is logged with
+its reason in `results/exclusions.csv`:
+
+1. **Mask positivity (all 1,014 studies).** Every SEG in the collection is read, including
+   studies labeled NEGATIVE. A study is *mask-positive* if its SEG has at least 1 labeled
+   voxel. Positivity is defined by the mask, not by the TCIA diagnosis label, because the mask
+   is the object under study. Disagreements (NEGATIVE label with labeled voxels, or cancer
+   label with an empty mask) are counted and reported in a table; a mask-positive study with
+   a NEGATIVE label stays eligible and its cancer type is reported as "label NEGATIVE".
+2. **Placeability.** A mask-positive study is eligible only if its SEG can be placed on its
+   own PET grid without resampling: same matrix size and pixel spacing, orientation equal or
+   an exact axis flip, and every frame matching a PET slice by referenced SOPInstanceUID or by
+   position within 0.01 mm. This is decided from geometry alone. It covers the 4 studies whose
+   SEG references the CT series: each is tried by physical position against the PET grid and
+   is ineligible if it does not fit exactly. Masks are never resampled, because interpolation
+   changes which voxels touch, which is the quantity being measured.
+3. **One study per patient.** Among a patient's eligible studies: the earliest StudyDate; ties
+   broken by the lowest StudyInstanceUID in string order. A study with a missing StudyDate
+   ranks after all dated studies of the same patient, so a patient whose only eligible study is
+   undated is still included. (No study had a missing date in IDC metadata at freeze.)
+4. **QC.** The selected study goes through the QC checks below. A patient whose selected study
+   fails QC is excluded; the next study is **not** substituted, so QC cannot steer selection.
+
+Selection happens before any volume filtering and never uses region counts.
 
 ## Mask placement on the PET grid
 
@@ -57,10 +68,17 @@ make a study pass):
 1. Rebuilt mask shape, spacing and orientation equal the PET's.
 2. Labeled voxels in the rebuilt mask equal the sum of labeled pixels across stored frames.
 3. Number of slices with any label equals the number of stored frames with any label
-   (unless overlapping frames are expected).
-4. For 2 studies, voxel counts match the authors' NIfTI `SEG.nii.gz` (after matching
-   orientation).
-5. Visual check: the mask MIP over the PET MIP lands on high-uptake areas.
+   (every SEG in this collection has one segment, so no overlap is expected).
+4. Independent reconstruction: the mask equals highdicom's own source-grid reconstruction
+   (`get_pixels_by_source_instance`) voxel for voxel.
+5. External cross-check on 2 studies: voxel counts match the authors' NIfTI `SEG.nii.gz`
+   (after matching orientation). Run once on two pilot studies; not a per-study exclusion rule.
+6. Visual check of the mask MIP over the PET MIP on the pilot and on every patient whose
+   count changes. As an automated per-study screen, mean PET inside the mask must exceed the
+   median PET of the body (voxels above the 50th percentile); failures are flagged for visual
+   review, not excluded automatically.
+
+Checks 1–4 are automatic exclusion rules.
 
 ## Connectivity
 
@@ -111,3 +129,6 @@ tqdm 4.70.1. Full environment in `requirements-lock.txt`.
 | Date | Change | Reason | Before/after seeing results |
 |---|---|---|---|
 | 2026-12-02 | Added in-plane axis-flip rule to mask placement | SEG orientation found reversed vs PET in pilot SEGs; geometry fix, not an analysis choice | Before (pilot setup checks only) |
+| 2026-12-03 | Resolved 3 open questions: mask-defined positivity over all 1,014 SEGs; placeability-by-geometry rule (covers CT-referencing SEGs, no resampling); undated studies rank last | Rules chosen on methodological grounds to keep the largest defensible cohort | Before (no full-cohort counts computed) |
+| 2026-12-03 | QC: added highdicom reconstruction match as check 4 and an uptake screen; NIfTI cross-check limited to 2 studies | Make QC automatic and independent of our own placement code | Before |
+| 2026-12-03 | Frozen | Analyst authorized the freeze; writing author to read and sign off | Before |
