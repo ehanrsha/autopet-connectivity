@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Imaging data (never commit patient images, even de-identified)
+data/
+*.dcm
+*.nii
+*.nii.gz
+
+# Large / regenerable outputs
+figures/qc/
+figures/pilot/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Logs
+*.log
