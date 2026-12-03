@@ -39,12 +39,20 @@ environment used for the paper.
 |---|---|---|
 | Study list from IDC metadata (no image download) | `python -m src.study_table` | `results/study_table.csv` |
 | Pick 20 pilot patients (seed 2026) | `python -m src.cohort` | `results/pilot_patients.csv` |
-| Size estimate, then download | `python -m src.download --pilot --dry-run` / `--pilot` | `data/idc/<PatientID>/<StudyUID>/<SEG\|PT>/` |
-| Rebuild masks on the PET grid | `python -m src.rebuild_mask <seg.dcm> <pet_dir>` | prints QC info |
-| Count regions | `src/count_regions.py` (library) | |
+| Download pilot (2.4 GB) | `python -m src.download --pilot` (`--dry-run` for size) | `data/idc/<PatientID>/<StudyUID>/<SEG\|PT>/` |
+| Pilot: rebuild, QC, counts, change pictures | `python -m src.pilot` | `results/pilot_*.csv`, `figures/pilot/` |
+| QC pictures | `python -m src.check_masks --pilot` / `--changed` | `figures/qc/` |
+| Download all SEGs + positive PET (~61 GB) | `python -m src.download --all --modalities SEG` then `--positive --modalities PT` | `data/idc/` |
+| Full run (resumable, parallel) | `python -m src.run_all --workers 4` | `results/patient_counts.csv`, `exclusions.csv`, `qc_checks.csv`, `flow.csv` |
+| Statistics | `python -m src.stats` | `results/summary.json`, `table1..3*.csv` |
+| Figures | `python -m src.figures` | `figures/fig1_example`, `fig2_paired`, `flow_diagram` (PNG + PDF + CSV) |
+| Post-hoc (not prespecified) | `python -m src.posthoc` | `results/posthoc.json` |
+| NIfTI cross-check (2 studies) | `python -m src.nifti_crosscheck <PatientID> <StudyUID> <SEG.nii.gz> ...` | `results/nifti_crosscheck.csv` |
 
-Still to write (see the study plan): `src/check_masks.py` (QC figures), `src/pilot.py`,
-the full run, statistics and `src/figures.py`.
+Masks are rebuilt on each study's PET grid with every stored SEG frame placed on its
+referenced PET slice (empty slices restored). Many IDC SEGs in this collection store rows
+reversed relative to the PET; `src/rebuild_mask.py` detects and corrects this and
+re-verifies positions (see `docs/protocol.md`).
 
 ## Layout
 

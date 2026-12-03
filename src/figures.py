@@ -149,16 +149,22 @@ def fig2_paired(counts, t="1"):
     rng = np.random.default_rng(config.RANDOM_SEED)
     ja, jb = rng.uniform(-0.2, 0.2, len(a)), rng.uniform(-0.2, 0.2, len(b))
     ch = a != b
-    fig, ax = plt.subplots(figsize=(4.2, 4.2))
-    m = max(a.max(), b.max()) + 1
-    ax.plot([0, m], [0, m], c="0.6", lw=0.8, zorder=0)
-    ax.scatter(a[~ch] + ja[~ch], b[~ch] + jb[~ch], s=8, c=OKABE_ITO[4], alpha=0.5, lw=0, label="same count")
-    ax.scatter(a[ch] + ja[ch], b[ch] + jb[ch], s=14, c=OKABE_ITO[5], lw=0, label="count differs")
-    ax.set_xlabel("Regions retained, 6-neighbor")
-    ax.set_ylabel("Regions retained, 26-neighbor")
-    ax.set_xlim(-0.5, m); ax.set_ylim(-0.5, m)
-    ax.set_aspect("equal")
-    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    zoom = 30
+    fig, axes = plt.subplots(1, 2, figsize=(8.4, 4.2))
+    for ax, lim, title in ((axes[0], max(a.max(), b.max()) + 1, "A  All patients"),
+                           (axes[1], zoom, f"B  Zoom: up to {zoom} regions")):
+        ax.plot([0, lim], [0, lim], c="0.6", lw=0.8, zorder=0)
+        ax.scatter(a[~ch] + ja[~ch], b[~ch] + jb[~ch], s=8, c=OKABE_ITO[4], alpha=0.5, lw=0, label="same count")
+        ax.scatter(a[ch] + ja[ch], b[ch] + jb[ch], s=14, c=OKABE_ITO[5], lw=0, label="count differs")
+        ax.set_xlabel("Regions retained, 6-neighbor")
+        ax.set_ylabel("Regions retained, 26-neighbor")
+        ax.set_xlim(-0.5, lim); ax.set_ylim(-0.5, lim)
+        ax.set_aspect("equal")
+        ax.set_title(title, loc="left", fontsize=9)
+    n_out = int(((a > zoom) | (b > zoom)).sum())
+    axes[1].text(0.98, 0.02, f"{n_out} patients with >{zoom} regions not shown", transform=axes[1].transAxes,
+                 ha="right", va="bottom", fontsize=7, color="0.4")
+    axes[0].legend(frameon=False, fontsize=8, loc="upper left")
     save(fig, PUB / "fig2_paired.png", pdf=True)
     counts[["PatientID", f"n_ret_6_t{t}", f"n_ret_26_t{t}"]].to_csv(PUB / "fig2_paired.csv", index=False)
     print(f"fig2: {len(a)} patients, {ch.sum()} off-diagonal. Caption: points jittered by up to +/-0.2 "

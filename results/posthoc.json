@@ -1,0 +1,92 @@
+{
+  "note": "post hoc, not prespecified",
+  "primary_including_qc4_failures": {
+    "n_changed": 71,
+    "n": 489,
+    "pct": 14.52,
+    "ci95_pct": [
+      11.52,
+      17.96
+    ],
+    "added_patients": [
+      {
+        "PatientID": "PETCT_05808cf24e",
+        "n_ret_6_t1": 12,
+        "n_ret_26_t1": 11
+      },
+      {
+        "PatientID": "PETCT_aa27cb9156",
+        "n_ret_6_t1": 7,
+        "n_ret_26_t1": 7
+      },
+      {
+        "PatientID": "PETCT_cbbc9e2879",
+        "n_ret_6_t1": 9,
+        "n_ret_26_t1": 7
+      },
+      {
+        "PatientID": "PETCT_fcdbe15200",
+        "n_ret_6_t1": 7,
+        "n_ret_26_t1": 7
+      }
+    ]
+  },
+  "uptake_flags": [
+    {
+      "PatientID": "PETCT_099b3fd402",
+      "mask_voxels": 929,
+      "frac_mask_on_zero_pet": 1.0
+    },
+    {
+      "PatientID": "PETCT_1a90052cb2",
+      "mask_voxels": 760,
+      "frac_mask_on_zero_pet": 1.0
+    },
+    {
+      "PatientID": "PETCT_1f6b6b0548",
+      "mask_voxels": 98,
+      "frac_mask_on_zero_pet": 1.0
+    },
+    {
+      "PatientID": "PETCT_4011ffe8ae",
+      "mask_voxels": 604,
+      "frac_mask_on_zero_pet": 1.0
+    },
+    {
+      "PatientID": "PETCT_4076ea9a15",
+      "mask_voxels": 319,
+      "frac_mask_on_zero_pet": 1.0
+    },
+    {
+      "PatientID": "PETCT_456d14846b",
+      "mask_voxels": 2249,
+      "frac_mask_on_zero_pet": 1.0
+    },
+    {
+      "PatientID": "PETCT_5c1baad5d8",
+      "mask_voxels": 611,
+      "frac_mask_on_zero_pet": 1.0
+    },
+    {
+      "PatientID": "PETCT_62b114e09b",
+      "mask_voxels": 1487,
+      "frac_mask_on_zero_pet": 1.0
+    },
+    {
+      "PatientID": "PETCT_76ebd5c736",
+      "mask_voxels": 129,
+      "frac_mask_on_zero_pet": 1.0
+    },
+    {
+      "PatientID": "PETCT_f9e0c504af",
+      "mask_voxels": 1586,
+      "frac_mask_on_zero_pet": 1.0
+    },
+    {
+      "PatientID": "PETCT_fbd907a179",
+      "mask_voxels": 737,
+      "frac_mask_on_zero_pet": 1.0
+    }
+  ],
+  "uptake_flags_all_on_zero_pet": true
+}

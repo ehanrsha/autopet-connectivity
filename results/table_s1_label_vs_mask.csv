@@ -1,0 +1,3 @@
+label,mask-empty,mask-positive
+label NEGATIVE,513,0
+label cancer,0,501

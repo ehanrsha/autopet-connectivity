@@ -1,0 +1,5 @@
+diagnosis,n_patients,age_years,female_n,male_n,total_lesion_volume_ml,regions_prefilter_6,regions_prefilter_26,regions_retained_6_1ml,regions_retained_26_1ml,n_changed_1ml
+LUNG_CANCER,168,65 (59-73),63,103,150.0 (66.8-326.8),6 (3-11),6 (3-10),5 (3-9),4 (2-9),19
+LYMPHOMA,141,47 (30-62),65,74,159.6 (46.5-321.9),10 (3-26),9 (3-20),5 (2-10),4 (2-10),31
+MELANOMA,176,66 (56-77),73,103,27.9 (5.8-121.5),5 (2-12),5 (2-12),3 (1-6),3 (1-6),19
+All,485,62 (52-73),201,280,99.4 (22.0-260.5),7 (3-16),6 (2-13),4 (2-8),4 (2-8),69
